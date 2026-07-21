@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#171326" />
+  <title>Missão Secreta da Edvânia</title>
+  <style>
+    :root {
+      --bg: #100d1a;
+      --card: rgba(31, 25, 50, 0.94);
+      --text: #f8f4ff;
+      --muted: #c9bfdc;
+      --accent: #b98cff;
+      --accent-2: #f0a9c4;
+      --success: #73d6aa;
+      --danger: #ff8f9c;
+      --border: rgba(255,255,255,0.12);
+      --shadow: 0 24px 70px rgba(0,0,0,0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(185,140,255,0.20), transparent 30%),
+        radial-gradient(circle at 85% 80%, rgba(240,169,196,0.15), transparent 28%),
+        linear-gradient(145deg, #0b0912, #171126 55%, #0f0c18);
+      overflow-x: hidden;
+    }
+
+    .stars, .stars::before, .stars::after {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.58) 1px, transparent 1.4px);
+      background-size: 80px 80px;
+      opacity: .18;
+    }
+    .stars::before {
+      transform: translate(35px, 20px);
+      background-size: 120px 120px;
+      opacity: .25;
+    }
+    .stars::after {
+      transform: translate(-20px, 45px);
+      background-size: 160px 160px;
+      opacity: .16;
+    }
+
+    main {
+      width: min(92%, 720px);
+      margin: 0 auto;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .topbar {
+      padding: 18px 22px 0;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .45s ease;
+    }
+
+    .screen {
+      display: none;
+      padding: 34px 30px 32px;
+      animation: reveal .42s ease;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(185,140,255,0.12);
+      border: 1px solid rgba(185,140,255,0.24);
+      color: #dfcaff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 {
+      line-height: 1.08;
+      margin: 18px 0 14px;
+    }
+
+    h1 { font-size: clamp(2rem, 7vw, 3.65rem); }
+    h2 { font-size: clamp(1.6rem, 5vw, 2.35rem); }
+
+    p {
+      line-height: 1.72;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .highlight { color: var(--text); font-weight: 750; }
+
+    .question {
+      margin: 24px 0 12px;
+      font-size: 1.12rem;
+      line-height: 1.55;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.055);
+      color: var(--text);
+      border-radius: 15px;
+      padding: 15px 16px;
+      font: inherit;
+      outline: none;
+      transition: border .2s ease, box-shadow .2s ease;
+    }
+
+    textarea { min-height: 125px; resize: vertical; }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: rgba(185,140,255,.75);
+      box-shadow: 0 0 0 4px rgba(185,140,255,.12);
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .option {
+      cursor: pointer;
+      padding: 13px;
+      text-align: center;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.045);
+      color: var(--text);
+      transition: .2s ease;
+      user-select: none;
+    }
+
+    .option:hover, .option.selected {
+      border-color: var(--accent);
+      background: rgba(185,140,255,.14);
+      transform: translateY(-1px);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, opacity .18s ease;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    button:active { transform: translateY(0); }
+
+    .primary {
+      flex: 1;
+      color: #140d20;
+      background: linear-gradient(100deg, #c8a2ff, #f4aec8);
+    }
+
+    .secondary {
+      color: var(--text);
+      background: rgba(255,255,255,.075);
+      border: 1px solid var(--border);
+    }
+
+    .notice {
+      margin-top: 22px;
+      padding: 13px 14px;
+      border-left: 3px solid var(--accent);
+      background: rgba(185,140,255,.075);
+      border-radius: 5px 12px 12px 5px;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.55;
+    }
+
+    .riddle {
+      margin: 20px 0;
+      padding: 19px;
+      border: 1px dashed rgba(240,169,196,.55);
+      border-radius: 16px;
+      background: rgba(240,169,196,.06);
+      line-height: 1.85;
+      color: #f2dbe5;
+    }
+
+    .feedback {
+      min-height: 22px;
+      margin-top: 10px;
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .feedback.error { color: var(--danger); }
+    .feedback.success { color: var(--success); }
+
+    .final-message {
+      margin: 22px 0 0;
+      padding: 21px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+    }
+
+    .final-message p { color: #e5deef; }
+
+    .signature {
+      margin-top: 18px;
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    .status {
+      display: none;
+      margin-top: 13px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .status.visible { display: block; }
+
+    .mystery {
+      font-style: italic;
+      color: #e7c8ff;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    @media (max-width: 560px) {
+      .screen { padding: 28px 20px 25px; }
+      .topbar { padding: 16px 18px 0; }
+      .options { grid-template-columns: 1fr; }
+      .buttons { flex-direction: column-reverse; }
+      .secondary, .primary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <canvas id="confetti"></canvas>
+
+  <main>
+    <section class="card">
+      <div class="topbar" id="topbar">
+        <div class="progress-label">
+          <span id="progressText">Início da missão</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+
+      <section class="screen active" data-step="0">
+        <span class="eyebrow">🔐 Missão confidencial</span>
+        <h1>Aniversário da Edvânia 🎂</h1>
+        <p>Olá, <span class="highlight">Edvânia Albertina Feliciana Paciência</span>.</p>
+        <p>A tua mensagem especial está protegida. Para conseguires desbloqueá-la, terás de completar cinco pequenos desafios.</p>
+        <p class="mystery">Não te preocupes: não existe matemática complicada… pelo menos, por enquanto. 😌</p>
+        <div class="notice">
+          As respostas desta experiência serão guardadas e enviadas ao Mahdi, a pessoa que preparou esta surpresa.
+        </div>
+        <div class="buttons">
+          <button class="primary" onclick="nextStep()">Começar a missão</button>
+        </div>
+      </section>
+
+      <section class="screen" data-step="1">
+        <span class="eyebrow">Desafio 1 de 5</span>
+        <h2>Conhecer a Edvânia</h2>
+        <p>Primeiro, precisamos confirmar que és realmente a protagonista desta missão.</p>
+        <div class="question">Qual é uma coisa simples que consegue melhorar imediatamente o teu dia?</div>
+        <textarea id="answer1" placeholder="Escreve a tua resposta..." maxlength="500"></textarea>
+        <div class="feedback" id="feedback1"></div>
+        <div class="buttons">
+          <button class="secondary" onclick="previousStep()">Voltar</button>
+          <button class="primary" onclick="validateAndNext('answer1', 'feedback1')">Continuar</button>
+        </div>
+      </section>
+
+      <section class="screen" data-step="2">
+        <span class="eyebrow">Desafio 2 de 5</span>
+        <h2>Pergunta pessoal</h2>
+        <p>Todas as pessoas guardam uma parte de si que nem sempre é percebida pelos outros.</p>
+        <div class="question">Qual é uma qualidade tua que gostarias que as pessoas valorizassem mais?</div>
+        <textarea id="answer2" placeholder="Conta um pouco..." maxlength="500"></textarea>
+        <div class="feedback" id="feedback2"></div>
+        <div class="buttons">
+          <button class="secondary" onclick="previousStep()">Voltar</button>
+          <button class="primary" onclick="validateAndNext('answer2', 'feedback2')">Guardar resposta</button>
+        </div>
+      </section>
+
+      <section class="screen" data-step="3">
+        <span class="eyebrow">Desafio 3 de 5</span>
+        <h2>O pequeno enigma</h2>
+        <p>Chegaste à parte misteriosa.</p>
+        <div class="riddle">
+          Tenho sete letras.<br>
+          Começo com “E” e termino com “A”.<br>
+          Hoje, sou a razão desta surpresa existir.<br>
+          <strong>Quem sou eu?</strong>
+        </div>
+        <input id="answer3" type="text" placeholder="Escreve a resposta..." maxlength="50">
+        <div class="feedback" id="feedback3"></div>
+        <div class="buttons">
+          <button class="secondary" onclick="previousStep()">Voltar</button>
+          <button class="primary" onclick="checkRiddle()">Resolver o enigma</button>
+        </div>
+      </section>
+
+      <section class="screen" data-step="4">
+        <span class="eyebrow">Desafio 4 de 5</span>
+        <h2>Mensagem para o futuro</h2>
+        <p>Imagina que estás a ler esta resposta no teu próximo aniversário.</p>
+        <div class="question">Que desejo, sonho ou objetivo gostarias de ter realizado até lá?</div>
+        <textarea id="answer4" placeholder="Escreve uma mensagem para a Edvânia do futuro..." maxlength="700"></textarea>
+        <div class="feedback" id="feedback4"></div>
+        <div class="buttons">
+          <button class="secondary" onclick="previousStep()">Voltar</button>
+          <button class="primary" onclick="validateAndNext('answer4', 'feedback4')">Enviar para o futuro</button>
+        </div>
+      </section>
+
+      <section class="screen" data-step="5">
+        <span class="eyebrow">Desafio 5 de 5</span>
+        <h2>A palavra do novo ano</h2>
+        <p>Estamos quase no fim. Escolhe uma palavra para representar aquilo que desejas viver neste novo ano.</p>
+        <div class="options" id="wordOptions">
+          <div class="option" data-value="Felicidade">Felicidade</div>
+          <div class="option" data-value="Paz">Paz</div>
+          <div class="option" data-value="Coragem">Coragem</div>
+          <div class="option" data-value="Sucesso">Sucesso</div>
+          <div class="option" data-value="Amor">Amor</div>
+          <div class="option" data-value="Aventura">Aventura</div>
+        </div>
+        <div class="question">Ou escreve outra palavra:</div>
+        <input id="answer5custom" type="text" placeholder="Outra palavra..." maxlength="60">
+        <div class="feedback" id="feedback5"></div>
+        <div class="buttons">
+          <button class="secondary" onclick="previousStep()">Voltar</button>
+          <button class="primary" onclick="finishMission()">Desbloquear a surpresa</button>
+        </div>
+        <div class="status" id="sendStatus">A guardar as tuas respostas…</div>
+      </section>
+
+      <section class="screen" data-step="6">
+        <span class="eyebrow">✅ Missão concluída</span>
+        <h2>Parabéns, Edvânia! 🎉</h2>
+        <p>Conseguiste completar todos os desafios e desbloqueaste a tua mensagem.</p>
+
+        <div class="final-message">
+          <p>Hoje não é apenas mais um dia. É o dia em que nasceu uma pessoa muito especial, divertida e capaz de tornar os momentos mais simples um pouco melhores.</p>
+
+          <p>Desejo que este novo ano da tua vida seja cheio de felicidade, paz, conquistas, novas aventuras e pessoas que saibam reconhecer o teu verdadeiro valor.</p>
+
+          <p>Talvez eu nem sempre consiga dizer tudo aquilo que penso, mas quero que saibas que és alguém muito importante para mim. Gosto muito da tua forma de ser, da tua presença e da maneira especial como consegues marcar a vida das pessoas.</p>
+
+          <p>Espero que continues a sorrir, a sonhar e a ser essa Edvânia única, que não poderia ser substituída por nenhuma outra pessoa.</p>
+
+          <p class="highlight">Feliz aniversário, Edvânia! ❤️</p>
+
+          <div class="signature">Com carinho,<br>Mahdi</div>
+        </div>
+
+        <p class="mystery" style="margin-top:18px;">E assim termina esta missão… mas espero que as boas surpresas deste novo ano estejam apenas a começar. 👀✨ Tambem espero que esta pequena surpresa tenha conseguido tornar o teu dia ainda mais especial. Feliz aniversário, Edvânia! ❤️</p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    /*
+      Depois de publicar o Google Apps Script, cola o URL entre as aspas abaixo.
+      Exemplo: const APP_SCRIPT_URL = "https://script.google.com/macros/s/.../exec";
+    */
+    const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHoVhNzsJUpcxpNqzfqWAIL3AB9AAYtuOn-t7hD16TBVexErJ7Rr4xCSUTc5u7029ZRQ/exec";
+
+    let currentStep = 0;
+    let chosenWord = "";
+
+    const screens = [...document.querySelectorAll(".screen")];
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const progressPercent = document.getElementById("progressPercent");
+
+    function normalizeText(text) {
+      return text
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function updateProgress() {
+      const percent = Math.min(100, Math.round((currentStep / 6) * 100));
+      progressBar.style.width = `${percent}%`;
+      progressPercent.textContent = `${percent}%`;
+
+      if (currentStep === 0) progressText.textContent = "Início da missão";
+      else if (currentStep === 6) progressText.textContent = "Missão concluída";
+      else progressText.textContent = `Desafio ${currentStep} de 5`;
+    }
+
+    function showStep(step) {
+      screens.forEach(screen => screen.classList.remove("active"));
+      const nextScreen = document.querySelector(`[data-step="${step}"]`);
+      if (nextScreen) nextScreen.classList.add("active");
+      currentStep = step;
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function nextStep() {
+      showStep(Math.min(6, currentStep + 1));
+    }
+
+    function previousStep() {
+      showStep(Math.max(0, currentStep - 1));
+    }
+
+    function validateAndNext(inputId, feedbackId) {
+      const input = document.getElementById(inputId);
+      const feedback = document.getElementById(feedbackId);
+
+      if (!input.value.trim()) {
+        feedback.textContent = "Precisas escrever uma resposta antes de continuar.";
+        feedback.className = "feedback error";
+        input.focus();
+        return;
+      }
+
+      feedback.textContent = "";
+      nextStep();
+    }
+
+    function checkRiddle() {
+      const input = document.getElementById("answer3");
+      const feedback = document.getElementById("feedback3");
+      const answer = normalizeText(input.value);
+
+      if (answer === "edvania") {
+        feedback.textContent = "Resposta correta! Afinal, conheces mesmo essa pessoa especial. 😂";
+        feedback.className = "feedback success";
+        setTimeout(nextStep, 900);
+      } else {
+        feedback.textContent = "Ainda não… Pista: hoje é o aniversário dela. 👀";
+        feedback.className = "feedback error";
+      }
+    }
+
+    document.querySelectorAll(".option").forEach(option => {
+      option.addEventListener("click", () => {
+        document.querySelectorAll(".option").forEach(item => item.classList.remove("selected"));
+        option.classList.add("selected");
+        chosenWord = option.dataset.value;
+        document.getElementById("answer5custom").value = "";
+      });
+    });
+
+    document.getElementById("answer5custom").addEventListener("input", (event) => {
+      if (event.target.value.trim()) {
+        chosenWord = "";
+        document.querySelectorAll(".option").forEach(item => item.classList.remove("selected"));
+      }
+    });
+
+    function collectAnswers() {
+      const customWord = document.getElementById("answer5custom").value.trim();
+      return {
+        nome: "Edvânia Albertina Feliciana Paciência",
+        resposta1: document.getElementById("answer1").value.trim(),
+        resposta2: document.getElementById("answer2").value.trim(),
+        resposta3: document.getElementById("answer3").value.trim(),
+        resposta4: document.getElementById("answer4").value.trim(),
+        palavra: customWord || chosenWord,
+        navegador: navigator.userAgent,
+        dataLocal: new Date().toLocaleString("pt-PT")
+      };
+    }
+
+    async function sendAnswers(data) {
+      if (!APP_SCRIPT_URL) {
+        console.warn("Modo de demonstração: o URL do Google Apps Script ainda não foi configurado.", data);
+        return { demo: true };
+      }
+
+      const body = new URLSearchParams(data);
+
+      await fetch(APP_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body
+      });
+
+      return { demo: false };
+    }
+
+    async function finishMission() {
+      const feedback = document.getElementById("feedback5");
+      const status = document.getElementById("sendStatus");
+      const finalWord = document.getElementById("answer5custom").value.trim() || chosenWord;
+
+      if (!finalWord) {
+        feedback.textContent = "Escolhe ou escreve uma palavra antes de continuar.";
+        feedback.className = "feedback error";
+        return;
+      }
+
+      feedback.textContent = "";
+      status.classList.add("visible");
+
+      const data = collectAnswers();
+
+      try {
+        const result = await sendAnswers(data);
+        status.textContent = result.demo
+          ? "Modo de demonstração: a missão funciona, mas falta ligar a folha de respostas."
+          : "Respostas guardadas. A surpresa foi desbloqueada!";
+      } catch (error) {
+        console.error(error);
+        status.textContent = "A mensagem será mostrada, mas pode ter ocorrido uma falha ao guardar as respostas.";
+      }
+
+      setTimeout(() => {
+        showStep(6);
+        launchConfetti();
+      }, 750);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+
+      const pieces = Array.from({ length: 140 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * .4,
+        size: 5 + Math.random() * 7,
+        speedY: 2 + Math.random() * 4,
+        speedX: -1.5 + Math.random() * 3,
+        rotation: Math.random() * Math.PI,
+        rotationSpeed: -.12 + Math.random() * .24,
+        hue: Math.random() * 360
+      }));
+
+      let frames = 0;
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        pieces.forEach(piece => {
+          piece.x += piece.speedX;
+          piece.y += piece.speedY;
+          piece.rotation += piece.rotationSpeed;
+
+          ctx.save();
+          ctx.translate(piece.x, piece.y);
+          ctx.rotate(piece.rotation);
+          ctx.fillStyle = `hsl(${piece.hue} 80% 70%)`;
+          ctx.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * .65);
+          ctx.restore();
+        });
+
+        frames++;
+        if (frames < 300) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      draw();
+    }
+
+    updateProgress();
+  </script>
+</body>
+</html>
